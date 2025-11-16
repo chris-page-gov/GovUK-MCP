@@ -22,6 +22,7 @@ from tests.mock_mcp import Tool
 
 sys.modules["mcp"].types = Mock()
 sys.modules["mcp"].types.Tool = Tool
+sys.modules["mcp.types"].Tool = Tool
 
 
 @pytest.fixture

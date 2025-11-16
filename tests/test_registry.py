@@ -5,6 +5,7 @@ This module tests the ToolRegistry registration, lookup, and listing functionali
 
 import pytest
 from tests.mock_mcp import Tool
+from gov_uk_mcp.rate_limiter import RateLimiter
 from gov_uk_mcp.registry import ToolRegistry
 
 
@@ -291,6 +292,31 @@ class TestToolRegistry:
             return {}
 
         assert len(ToolRegistry.get_tool_names()) == 1
+
+    def test_register_applies_rate_limit(self):
+        """Test that registering with rate limiting wraps the handler."""
+        limiter = RateLimiter()
+
+        @ToolRegistry.register(
+            name="rate_limited_tool",
+            description="Tool with rate limiting",
+            input_schema={"type": "object", "properties": {}},
+            rate_limit_key="test_endpoint",
+            requests_per_minute=1,
+            limiter=limiter,
+        )
+        def rate_limited_handler() -> dict:
+            return {"status": "ok"}
+
+        handler = ToolRegistry.get_handler("rate_limited_tool")
+        assert handler is not None
+
+        first_call = handler()
+        assert first_call["status"] == "ok"
+        assert first_call.get("rate_limit", {}).get("limit") == 1
+
+        second_call = handler()
+        assert second_call["error_type"] == "rate_limit_exceeded"
 
     def test_tool_with_no_parameters(self):
         """Test registering and calling tool with no parameters."""

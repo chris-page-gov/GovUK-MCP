@@ -1,5 +1,123 @@
 """Tool definitions and registrations for Gov.uk MCP Server."""
+from typing import Any
+
 from gov_uk_mcp.registry import ToolRegistry
+
+RATE_LIMIT_CONFIG: dict[str, dict[str, Any]] = {
+    "search_companies": {
+        "rate_limit_key": "companies_house",
+        "requests_per_minute": 120,
+    },
+    "get_company": {
+        "rate_limit_key": "companies_house",
+        "requests_per_minute": 120,
+    },
+    "get_company_officers": {
+        "rate_limit_key": "companies_house",
+        "requests_per_minute": 120,
+    },
+    "get_company_filing_history": {
+        "rate_limit_key": "companies_house",
+        "requests_per_minute": 120,
+    },
+    "lookup_postcode": {
+        "rate_limit_key": "postcodes_io",
+    },
+    "nearest_postcodes": {
+        "rate_limit_key": "postcodes_io",
+    },
+    "search_food_establishments": {
+        "rate_limit_key": "food_standards",
+    },
+    "get_bank_holidays": {
+        "rate_limit_key": "govuk_bank_holidays",
+    },
+    "search_govuk": {
+        "rate_limit_key": "govuk_search",
+    },
+    "get_flood_warnings": {
+        "rate_limit_key": "environment_agency",
+    },
+    "get_crime_by_postcode": {
+        "rate_limit_key": "police_api",
+    },
+    "search_epc_by_postcode": {
+        "rate_limit_key": "epc",
+    },
+    "find_courts": {
+        "rate_limit_key": "hmcts",
+    },
+    "search_charities": {
+        "rate_limit_key": "charity_commission",
+    },
+    "get_charity": {
+        "rate_limit_key": "charity_commission",
+    },
+    "find_gp_surgeries": {
+        "rate_limit_key": "nhs",
+    },
+    "find_hospitals": {
+        "rate_limit_key": "nhs",
+    },
+    "find_pharmacies": {
+        "rate_limit_key": "nhs",
+    },
+    "get_tube_status": {
+        "rate_limit_key": "tfl",
+        "requests_per_minute": 500,
+    },
+    "get_line_status": {
+        "rate_limit_key": "tfl",
+        "requests_per_minute": 500,
+    },
+    "plan_journey": {
+        "rate_limit_key": "tfl",
+        "requests_per_minute": 500,
+    },
+    "get_bike_points": {
+        "rate_limit_key": "tfl",
+        "requests_per_minute": 500,
+    },
+    "get_road_status": {
+        "rate_limit_key": "tfl",
+        "requests_per_minute": 500,
+    },
+    "search_stops": {
+        "rate_limit_key": "tfl",
+        "requests_per_minute": 500,
+    },
+    "search_legislation": {
+        "rate_limit_key": "legislation",
+    },
+    "search_cqc_providers": {
+        "rate_limit_key": "cqc",
+    },
+    "get_cqc_provider": {
+        "rate_limit_key": "cqc",
+    },
+    "find_mp": {
+        "rate_limit_key": "parliament",
+    },
+    "search_hansard": {
+        "rate_limit_key": "parliament",
+    },
+    "get_voting_record": {
+        "rate_limit_key": "parliament",
+    },
+    "search_divisions": {
+        "rate_limit_key": "parliament",
+    },
+    "search_questions": {
+        "rate_limit_key": "parliament",
+    },
+    "get_questions_by_mp": {
+        "rate_limit_key": "parliament",
+    },
+}
+
+def _rate_limit_kwargs(tool_name: str) -> dict[str, Any]:
+    """Return keyword arguments for rate limiting configuration."""
+    return RATE_LIMIT_CONFIG.get(tool_name, {})
 
 # Import all tool functions
 from gov_uk_mcp.tools.companies_house import (
@@ -52,7 +170,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_companies"),
 )(search_companies)
 
 ToolRegistry.register(
@@ -67,7 +186,8 @@ ToolRegistry.register(
             }
         },
         "required": ["company_number"]
-    }
+    },
+    **_rate_limit_kwargs("get_company"),
 )(get_company)
 
 ToolRegistry.register(
@@ -82,7 +202,8 @@ ToolRegistry.register(
             }
         },
         "required": ["company_number"]
-    }
+    },
+    **_rate_limit_kwargs("get_company_officers"),
 )(get_company_officers)
 
 ToolRegistry.register(
@@ -102,7 +223,8 @@ ToolRegistry.register(
             }
         },
         "required": ["company_number"]
-    }
+    },
+    **_rate_limit_kwargs("get_company_filing_history"),
 )(get_company_filing_history)
 
 ToolRegistry.register(
@@ -117,7 +239,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("lookup_postcode"),
 )(lookup_postcode)
 
 ToolRegistry.register(
@@ -137,7 +260,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("nearest_postcodes"),
 )(nearest_postcodes)
 
 ToolRegistry.register(
@@ -159,7 +283,8 @@ ToolRegistry.register(
                 "description": "Local authority ID"
             }
         }
-    }
+    },
+    **_rate_limit_kwargs("search_food_establishments"),
 )(search_food_establishments)
 
 ToolRegistry.register(
@@ -174,7 +299,8 @@ ToolRegistry.register(
                 "enum": ["england-and-wales", "scotland", "northern-ireland"]
             }
         }
-    }
+    },
+    **_rate_limit_kwargs("get_bank_holidays"),
 )(get_bank_holidays)
 
 ToolRegistry.register(
@@ -194,7 +320,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_govuk"),
 )(search_govuk)
 
 ToolRegistry.register(
@@ -212,7 +339,8 @@ ToolRegistry.register(
                 "description": "Area name to search for (optional)"
             }
         }
-    }
+    },
+    **_rate_limit_kwargs("get_flood_warnings"),
 )(get_flood_warnings)
 
 ToolRegistry.register(
@@ -227,7 +355,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("get_crime_by_postcode"),
 )(get_crime_by_postcode)
 
 ToolRegistry.register(
@@ -242,7 +371,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("search_epc_by_postcode"),
 )(search_epc_by_postcode)
 
 ToolRegistry.register(
@@ -260,7 +390,8 @@ ToolRegistry.register(
                 "description": "Court name to search for"
             }
         }
-    }
+    },
+    **_rate_limit_kwargs("find_courts"),
 )(find_courts)
 
 ToolRegistry.register(
@@ -275,7 +406,8 @@ ToolRegistry.register(
             }
         },
         "required": ["name"]
-    }
+    },
+    **_rate_limit_kwargs("search_charities"),
 )(search_charities)
 
 ToolRegistry.register(
@@ -290,7 +422,8 @@ ToolRegistry.register(
             }
         },
         "required": ["charity_number"]
-    }
+    },
+    **_rate_limit_kwargs("get_charity"),
 )(get_charity)
 
 ToolRegistry.register(
@@ -305,7 +438,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("find_gp_surgeries"),
 )(find_gp_surgeries)
 
 ToolRegistry.register(
@@ -320,7 +454,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("find_hospitals"),
 )(find_hospitals)
 
 ToolRegistry.register(
@@ -335,7 +470,8 @@ ToolRegistry.register(
             }
         },
         "required": ["postcode"]
-    }
+    },
+    **_rate_limit_kwargs("find_pharmacies"),
 )(find_pharmacies)
 
 ToolRegistry.register(
@@ -344,7 +480,8 @@ ToolRegistry.register(
     input_schema={
         "type": "object",
         "properties": {}
-    }
+    },
+    **_rate_limit_kwargs("get_tube_status"),
 )(get_tube_status)
 
 ToolRegistry.register(
@@ -359,7 +496,8 @@ ToolRegistry.register(
             }
         },
         "required": ["line_id"]
-    }
+    },
+    **_rate_limit_kwargs("get_line_status"),
 )(get_line_status)
 
 ToolRegistry.register(
@@ -391,7 +529,8 @@ ToolRegistry.register(
             }
         },
         "required": ["from_location", "to_location"]
-    }
+    },
+    **_rate_limit_kwargs("plan_journey"),
 )(plan_journey)
 
 ToolRegistry.register(
@@ -414,7 +553,8 @@ ToolRegistry.register(
                 "default": 500
             }
         }
-    }
+    },
+    **_rate_limit_kwargs("get_bike_points"),
 )(get_bike_points)
 
 ToolRegistry.register(
@@ -429,7 +569,8 @@ ToolRegistry.register(
             }
         },
         "required": ["road_ids"]
-    }
+    },
+    **_rate_limit_kwargs("get_road_status"),
 )(get_road_status)
 
 ToolRegistry.register(
@@ -448,7 +589,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_stops"),
 )(search_stops)
 
 ToolRegistry.register(
@@ -468,7 +610,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_legislation"),
 )(search_legislation)
 
 ToolRegistry.register(
@@ -486,7 +629,8 @@ ToolRegistry.register(
                 "description": "UK postcode"
             }
         }
-    }
+    },
+    **_rate_limit_kwargs("search_cqc_providers"),
 )(search_cqc_providers)
 
 ToolRegistry.register(
@@ -501,7 +645,8 @@ ToolRegistry.register(
             }
         },
         "required": ["location_id"]
-    }
+    },
+    **_rate_limit_kwargs("get_cqc_provider"),
 )(get_cqc_provider)
 
 ToolRegistry.register(
@@ -516,7 +661,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("find_mp"),
 )(find_mp)
 
 ToolRegistry.register(
@@ -543,7 +689,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_hansard"),
 )(search_hansard)
 
 ToolRegistry.register(
@@ -567,7 +714,8 @@ ToolRegistry.register(
             }
         },
         "required": ["mp_name_or_id"]
-    }
+    },
+    **_rate_limit_kwargs("get_voting_record"),
 )(get_voting_record)
 
 ToolRegistry.register(
@@ -587,7 +735,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_divisions"),
 )(search_divisions)
 
 ToolRegistry.register(
@@ -615,7 +764,8 @@ ToolRegistry.register(
             }
         },
         "required": ["query"]
-    }
+    },
+    **_rate_limit_kwargs("search_questions"),
 )(search_questions)
 
 ToolRegistry.register(
@@ -635,5 +785,6 @@ ToolRegistry.register(
             }
         },
         "required": ["mp_name"]
-    }
+    },
+    **_rate_limit_kwargs("get_questions_by_mp"),
 )(get_questions_by_mp)

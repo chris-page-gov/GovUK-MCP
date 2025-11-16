@@ -1,6 +1,8 @@
 """Tool registry for Gov.uk MCP Server."""
-from typing import Dict, Callable, Any
+from typing import Dict, Callable, Any, Optional
 from mcp.types import Tool
+
+from gov_uk_mcp.rate_limiter import rate_limit, RateLimiter
 
 
 class ToolRegistry:
@@ -9,13 +11,24 @@ class ToolRegistry:
     _tools: Dict[str, Dict[str, Any]] = {}
 
     @classmethod
-    def register(cls, name: str, description: str, input_schema: dict):
+    def register(
+        cls,
+        name: str,
+        description: str,
+        input_schema: dict,
+        rate_limit_key: Optional[str] = None,
+        requests_per_minute: Optional[int] = None,
+        limiter: Optional[RateLimiter] = None,
+    ):
         """Decorator to register a tool.
 
         Args:
             name: Tool name
             description: Tool description
             input_schema: JSON schema for tool input
+            rate_limit_key: Optional identifier for applying rate limiting
+            requests_per_minute: Optional override for rate limit capacity
+            limiter: Optional RateLimiter instance for dependency injection
 
         Example:
             @ToolRegistry.register(
@@ -25,16 +38,29 @@ class ToolRegistry:
                     "type": "object",
                     "properties": {"registration": {"type": "string"}},
                     "required": ["registration"]
-                }
+                },
+                rate_limit_key="mot_api",
             )
             def check_mot(registration):
                 ...
         """
         def decorator(func: Callable):
+            handler = func
+
+            if rate_limit_key:
+                # Apply rate limiting when a key is provided.
+                handler = rate_limit(
+                    endpoint=rate_limit_key,
+                    requests_per_minute=requests_per_minute,
+                    limiter=limiter,
+                )(func)
+
             cls._tools[name] = {
-                "handler": func,
+                "handler": handler,
                 "description": description,
-                "input_schema": input_schema
+                "input_schema": input_schema,
+                "rate_limit_key": rate_limit_key,
+                "requests_per_minute": requests_per_minute,
             }
             return func
         return decorator
